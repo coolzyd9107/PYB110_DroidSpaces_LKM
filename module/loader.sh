@@ -184,7 +184,7 @@ for _m in droid_lkm macvlan ip6table_nat droid_lkm_misc; do
 done
 
 DEVTMPFS=no
-if grep -q '^devtmpfs$' /proc/filesystems 2>/dev/null; then
+if grep -q 'devtmpfs' /proc/filesystems 2>/dev/null; then
     DEVTMPFS=yes
 fi
 

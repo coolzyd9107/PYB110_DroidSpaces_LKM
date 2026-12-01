@@ -49,7 +49,7 @@ WebUI 只执行模块自带的 `webui-api.sh`，不访问网络。v1.2.4 起，W
 ## 安装
 
 1. 在 BakaSU / KernelSU 里安装
-   `droidspaces_lkm-v1.2.4-pyb110.zip`。
+   `droidspaces_lkm-v1.2.5-pyb110.zip`。
 2. 打开模块卡片上的 **WebUI** 按钮。
 3. 点 **加载模块**，等待状态变为：
 
@@ -78,8 +78,8 @@ WebUI 会写回 `/data/adb/modules/droidspaces_lkm/config`：
 | `ALLOW_ANY_DEVICE` | `0` | 非 PYB110 机型是否允许加载 |
 
 `DEVTPFS_PROBE=2` 是 PYB110 的默认值：只注册 `devtmpfs` 文件系统，不改内核
-text、不装设备 hook。旧日志里 `4/4` 但 `devtmpfs=no` 就是模式 0 在这台内核上
-没有注册成功；v1.2.3 起默认改为 2。
+text、不装设备 hook。v1.2.5 还修正了 `/proc/filesystems` 的检测：实际行是
+`nodev devtmpfs`，旧版用 `^devtmpfs$` 会误报未注册。
 
 ## 仓库与自动构建
 

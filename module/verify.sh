@@ -35,7 +35,7 @@ grep -E '^(droid_lkm|droid_lkm_misc|macvlan|ip6table_nat) ' /proc/modules 2>/dev
 echo
 
 echo "=== devtmpfs ==="
-grep -w devtmpfs /proc/filesystems 2>/dev/null || echo "(not registered)"
+grep 'devtmpfs' /proc/filesystems 2>/dev/null || echo "(not registered)"
 echo
 
 echo "=== namespace entries ==="

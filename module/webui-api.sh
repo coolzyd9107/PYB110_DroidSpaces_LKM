@@ -48,7 +48,7 @@ loaded_count() {
 }
 
 devtmpfs_ok() {
-    grep -q '^devtmpfs$' /proc/filesystems 2>/dev/null && printf 1 || printf 0
+    grep -q 'devtmpfs' /proc/filesystems 2>/dev/null && printf 1 || printf 0
 }
 
 target_kernel() {

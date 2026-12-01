@@ -28,7 +28,9 @@
   --ds-error-border: color-mix(in srgb, var(--error, #b3261e) 28%, transparent);
   --ds-switch-off: var(--surfaceContainerHighest, #d5ddd7);
   --ds-switch-thumb: var(--outline, #6f786f);
-  --ds-scrim: var(--scrim, rgba(15, 25, 19, .38));
+  /* Do not use Material --scrim directly: it is opaque (#000) in
+   * KernelSU/BakaSU, which turned the whole backdrop black. */
+  --ds-scrim: rgba(4, 9, 6, .38);
   --font: "Roboto", "Noto Sans SC", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --r-card: 20px;
@@ -61,7 +63,7 @@
     --ds-error-border: color-mix(in srgb, var(--error, #ffb4ab) 25%, transparent);
     --ds-switch-off: var(--surfaceContainerHighest, #2e3831);
     --ds-switch-thumb: var(--outline, #a3ada5);
-    --ds-scrim: var(--scrim, rgba(0, 0, 0, .58));
+    --ds-scrim: rgba(0, 0, 0, .46);
   }
 }
 
@@ -521,6 +523,8 @@ button { font: inherit; color: inherit; }
   inset: 0;
   z-index: 40;
   background: var(--ds-scrim);
+  -webkit-backdrop-filter: blur(16px) saturate(1.12);
+  backdrop-filter: blur(16px) saturate(1.12);
   opacity: 0;
   transition: opacity .18s ease;
 }

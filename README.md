@@ -53,7 +53,7 @@ WebUI 只执行模块自带的 `webui-api.sh`，不访问网络。v1.2.4 起，W
 ## 安装
 
 1. 在 BakaSU / KernelSU 里安装
-   `droidspaces_lkm-v1.5.0-PYB110.zip`。
+   `droidspaces_lkm-v1.5.1-PYB110.zip`。
 2. 打开模块卡片上的 **WebUI** 按钮。
 3. 点 **加载模块**，等待状态变为：
 

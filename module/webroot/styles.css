@@ -70,6 +70,8 @@ html { -webkit-text-size-adjust: 100%; background: var(--ds-bg); }
 
 body {
   margin: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--ds-bg);
@@ -539,11 +541,20 @@ button { font: inherit; color: inherit; }
   border-radius: 24px 24px 0 0;
   background: var(--ds-surface-modal);
   border-top: 1px solid var(--ds-outline-soft);
-  transform: translateY(102%);
-  transition: transform .22s ease;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: transform .18s var(--ease-standard), opacity .18s var(--ease-standard);
+  will-change: transform, opacity;
+  overscroll-behavior: contain;
 }
 
-.sheet.open { transform: translateY(0); }
+.sheet.open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html.modal-open,
+body.modal-open { overflow: hidden; }
 
 .sheet-handle {
   width: 32px;
@@ -574,9 +585,12 @@ button { font: inherit; color: inherit; }
 
 .sheet-body {
   margin: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   min-height: 100px;
   max-height: 58vh;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 13px;
   border: 1px solid var(--ds-outline-soft);
   border-radius: var(--r-small);

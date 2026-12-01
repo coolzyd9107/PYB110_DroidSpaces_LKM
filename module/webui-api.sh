@@ -14,8 +14,19 @@ if [ -r "$MODDIR/toml.sh" ]; then
 else
     CONFIG_FILE=/data/adb/droidspaces-lkm/config.toml
 fi
-LOG=/data/adb/droidspaces_lkm.log
-STATUS_FILE=/data/adb/droidspaces_lkm.status
+CONFIG_DIR=${CONFIG_DIR:-/data/adb/droidspaces-lkm}
+mkdir -p "$CONFIG_DIR" 2>/dev/null
+LOG=$CONFIG_DIR/droidspaces_lkm.log
+STATUS_FILE=$CONFIG_DIR/droidspaces_lkm.status
+
+# Move state written by older versions out of /data/adb.
+if [ -f /data/adb/droidspaces_lkm.log ]; then
+    if [ -f "$LOG" ]; then rm -f /data/adb/droidspaces_lkm.log; else mv -f /data/adb/droidspaces_lkm.log "$LOG"; fi
+fi
+if [ -f /data/adb/droidspaces_lkm.status ]; then
+    if [ -f "$STATUS_FILE" ]; then rm -f /data/adb/droidspaces_lkm.status; else mv -f /data/adb/droidspaces_lkm.status "$STATUS_FILE"; fi
+fi
+
 TOTAL=4
 MODULES="droid_lkm macvlan ip6table_nat droid_lkm_misc"
 
@@ -170,7 +181,7 @@ do_check() {
 
 do_diag() {
     "$SH" "$MODDIR/verify.sh" >/dev/null 2>&1
-    _src=/data/adb/droidspaces_lkm.verify.txt
+    _src=$CONFIG_DIR/droidspaces_lkm.verify.txt
     _dir=/sdcard/Download/DSH-Go/DroidSpaces-PYB110
     _dst="$_dir/droidspaces-diagnostic.txt"
     mkdir -p "$_dir" 2>/dev/null

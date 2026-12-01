@@ -34,7 +34,7 @@ OTA 后不要直接刷，先重新核对内核 ABI。
 - **开机自动加载** / **兼容 user namespace** / **devtmpfs 模式** /
   **设备节点 hook**：直接写入 `/data/adb/droidspaces-lkm/config.toml`
 - **运行 Droidspaces 检查**：执行 `droidspaces check` 并显示原始输出
-- **查看加载日志**：读取 `/data/adb/droidspaces_lkm.log`
+- **查看加载日志**：读取 `/data/adb/droidspaces-lkm/droidspaces_lkm.log`
 - **导出诊断**：生成报告并复制到
   `/sdcard/Download/DSH-Go/DroidSpaces-PYB110/`
 
@@ -114,14 +114,14 @@ scripts/package.sh      本地/CI 打包脚本
 
 ```sh
 su -c 'sh /data/adb/modules/droidspaces_lkm/verify.sh'
-su -c 'cp /data/adb/droidspaces_lkm.verify.txt /sdcard/Download/'
+su -c 'cp /data/adb/droidspaces-lkm/droidspaces_lkm.verify.txt /sdcard/Download/'
 ```
 
 日志：
 
-- `/data/adb/droidspaces_lkm.log`
-- `/data/adb/droidspaces_lkm.status`
-- `/data/adb/droidspaces_lkm.verify.txt`
+- `/data/adb/droidspaces-lkm/droidspaces_lkm.log`
+- `/data/adb/droidspaces-lkm/droidspaces_lkm.status`
+- `/data/adb/droidspaces-lkm/droidspaces_lkm.verify.txt`
 
 如果 `insmod` 报 `Unknown symbol` 或 `CFI failure`，不要反复重启尝试。
 保留 `dmesg` 和 `verify.txt`，按当前内核重新适配。

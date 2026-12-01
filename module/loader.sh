@@ -13,12 +13,31 @@ STAGE="${1:-manual}"
 MODDIR=${0%/*}
 [ "$MODDIR" = "$0" ] && MODDIR=.
 KODIR="$MODDIR/ko"
-LOG=/data/adb/droidspaces_lkm.log
-STATUS=/data/adb/droidspaces_lkm.status
 INSMOD=/system/bin/insmod
 [ -x "$INSMOD" ] || INSMOD=$(command -v insmod 2>/dev/null)
 
 mkdir -p /data/adb 2>/dev/null
+
+# Config and state live outside the module directory and survive updates.
+if [ -r "$MODDIR/toml.sh" ]; then
+    . "$MODDIR/toml.sh"
+    toml_ensure
+else
+    CONFIG_DIR=/data/adb/droidspaces-lkm
+    CONFIG_FILE=$CONFIG_DIR/config.toml
+fi
+CONFIG_DIR=${CONFIG_DIR:-/data/adb/droidspaces-lkm}
+mkdir -p "$CONFIG_DIR" 2>/dev/null
+LOG=$CONFIG_DIR/droidspaces_lkm.log
+STATUS=$CONFIG_DIR/droidspaces_lkm.status
+
+# Move state written by older versions out of /data/adb.
+if [ -f /data/adb/droidspaces_lkm.log ]; then
+    [ -f "$LOG" ] && rm -f /data/adb/droidspaces_lkm.log || mv -f /data/adb/droidspaces_lkm.log "$LOG"
+fi
+if [ -f /data/adb/droidspaces_lkm.status ]; then
+    [ -f "$STATUS" ] && rm -f /data/adb/droidspaces_lkm.status || mv -f /data/adb/droidspaces_lkm.status "$STATUS"
+fi
 
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null)] [$STAGE] $*" >> "$LOG"
@@ -27,14 +46,6 @@ log() {
 # Rotate at 256 KiB. Do not truncate while another stage may be writing.
 if [ -f "$LOG" ] && [ "$(wc -c < "$LOG" 2>/dev/null | tr -d ' ')" -gt 262144 ]; then
     mv -f "$LOG" "$LOG.old" 2>/dev/null
-fi
-
-# Config lives outside the module directory and survives module updates.
-if [ -r "$MODDIR/toml.sh" ]; then
-    . "$MODDIR/toml.sh"
-    toml_ensure
-else
-    CONFIG_FILE=/data/adb/droidspaces-lkm/config.toml
 fi
 
 AUTOLOAD=$(toml_get autoload 0 2>/dev/null || printf 0)

@@ -62,7 +62,7 @@ fi
 chmod 600 "$CONFIG_FILE" 2>/dev/null
 ui_print "- Config: $CONFIG_FILE"
 ui_print "- Config survives module updates"
-ui_print "- Log: /data/adb/droidspaces_lkm.log"
+ui_print "- Log: /data/adb/droidspaces-lkm/droidspaces_lkm.log"
 ui_print " "
 ui_print "  Reboot after installation. If the device bootloops, disable"
 ui_print "  this module from a root shell or recovery; see README.md."

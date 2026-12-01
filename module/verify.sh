@@ -4,9 +4,13 @@
 #   su -c 'sh /data/adb/modules/droidspaces_lkm/verify.sh'
 # It does not load, unload or modify anything.
 
-OUT=/data/adb/droidspaces_lkm.verify.txt
 MODDIR=${0%/*}
 [ "$MODDIR" = "$0" ] && MODDIR=.
+STATE_DIR=/data/adb/droidspaces-lkm
+mkdir -p "$STATE_DIR" 2>/dev/null
+OUT=$STATE_DIR/droidspaces_lkm.verify.txt
+LOG=$STATE_DIR/droidspaces_lkm.log
+[ -f /data/adb/droidspaces_lkm.verify.txt ] && [ ! -f "$OUT" ] && mv -f /data/adb/droidspaces_lkm.verify.txt "$OUT" 2>/dev/null
 
 {
 echo "=== identity ==="
@@ -88,7 +92,7 @@ dmesg 2>/dev/null | grep -Ei 'droid_lkm|Droidspaces|Unknown symbol|CFI failure|i
 echo
 
 echo "=== loader log ==="
-tail -n 60 /data/adb/droidspaces_lkm.log 2>/dev/null
+tail -n 60 "$LOG" 2>/dev/null
 } > "$OUT" 2>&1
 
 echo "written: $OUT"

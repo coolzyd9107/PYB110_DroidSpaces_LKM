@@ -342,6 +342,13 @@
     return result;
   }
 
+  function stripAnsi(text) {
+    return String(text || '')
+      .replace(/\x1B\[[0-?]*[ -/]*[@-~]/g, '')
+      .replace(/\[[0-9;]*m/g, '')
+      .replace(/\r/g, '');
+  }
+
   function buildModules() {
     const grid = $('#moduleGrid');
     if (!grid) return;
@@ -575,7 +582,8 @@
     sheet.hidden = false;
     backdrop.hidden = false;
     state.sheetOpen = true;
-    document.body.style.overflow = 'hidden';
+    document.documentElement.classList.add('modal-open');
+    document.body.classList.add('modal-open');
     requestAnimationFrame(() => {
       sheet.classList.add('open');
       backdrop.classList.add('show');
@@ -619,7 +627,8 @@
     sheet.classList.remove('open');
     backdrop.classList.remove('show');
     state.sheetOpen = false;
-    document.body.style.overflow = '';
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
     window.setTimeout(() => {
       if (state.sheetOpen) return;
       sheet.hidden = true;
@@ -665,7 +674,7 @@
       } else {
         toast(t('toastPartial'));
         const log = await sh(['log', '140']);
-        openSheet(t('sheetLog'), log || t('logEmpty'));
+        openSheet(t('sheetLog'), stripAnsi(log) || t('logEmpty'));
       }
     } catch (_) {
       toast(t('toastLoadFail'));
@@ -679,7 +688,7 @@
     setBusy(true, t('busyCheck'));
     try {
       const out = await sh(['check']);
-      openSheet(t('sheetCheck'), out || t('logEmpty'));
+      openSheet(t('sheetCheck'), stripAnsi(out) || t('logEmpty'));
     } catch (_) {
       toast(t('checkFail'));
     } finally {
@@ -691,7 +700,7 @@
     if (state.busy) return;
     try {
       const out = await sh(['log', '240']);
-      openSheet(t('sheetLog'), out || t('logEmpty'));
+      openSheet(t('sheetLog'), stripAnsi(out) || t('logEmpty'));
     } catch (_) {
       toast(t('apiFail'));
     }
@@ -702,7 +711,7 @@
     setBusy(true, t('busyDiag'));
     try {
       const out = await sh(['diag']);
-      openSheet(t('sheetDiag'), out || t('logEmpty'));
+      openSheet(t('sheetDiag'), stripAnsi(out) || t('logEmpty'));
       toast(t('toastDiag'));
     } catch (_) {
       toast(t('diagFail'));

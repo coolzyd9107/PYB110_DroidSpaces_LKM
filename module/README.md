@@ -32,7 +32,7 @@ OTA 后不要直接刷，先重新核对内核 ABI。
 - 首页显示 4 个模块、devtmpfs、内核和机型状态
 - **加载模块**：立即加载四个 KO
 - **开机自动加载** / **兼容 user namespace** / **devtmpfs 模式** /
-  **设备节点 hook**：直接写入模块 `config`
+  **设备节点 hook**：直接写入 `/data/adb/droidspaces-lkm/config.toml`
 - **运行 Droidspaces 检查**：执行 `droidspaces check` 并显示原始输出
 - **查看加载日志**：读取 `/data/adb/droidspaces_lkm.log`
 - **导出诊断**：生成报告并复制到
@@ -49,7 +49,7 @@ WebUI 只执行模块自带的 `webui-api.sh`，不访问网络。v1.2.4 起，W
 ## 安装
 
 1. 在 BakaSU / KernelSU 里安装
-   `droidspaces_lkm-v1.2.5-pyb110.zip`。
+   `droidspaces_lkm-v1.5.0-PYB110.zip`。
 2. 打开模块卡片上的 **WebUI** 按钮。
 3. 点 **加载模块**，等待状态变为：
 
@@ -66,19 +66,20 @@ devtmpfs=yes
 
 ## 配置
 
-WebUI 会写回 `/data/adb/modules/droidspaces_lkm/config`：
+WebUI 会写回 `/data/adb/droidspaces-lkm/config.toml`。这个文件在模块目录之外，
+刷入新版模块不会覆盖它。首次安装的模板是模块内的 `config.example.toml`。
 
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
-| `AUTOLOAD` | `0` | 1 = 开机自动加载；0 = 只手动加载 |
-| `USERNS_ANY` | `1` | 兼容 user namespace；不是真正隔离 |
-| `DEVTPFS_PROBE` | `2` | 0 正常、1 探测、2 仅注册文件系统（PYB110 默认） |
-| `DEVTPFS_HOOK` | `0` | `device_add` / `device_del` hook |
-| `ALLOW_ANY_KERNEL` | `0` | 非 6.18.21 内核是否允许加载 |
-| `ALLOW_ANY_DEVICE` | `0` | 非 PYB110 机型是否允许加载 |
+| `autoload` | `false` | `true` = 开机自动加载；`false` = 只手动加载 |
+| `userns_any` | `true` | 兼容 user namespace；不是真正隔离 |
+| `devtmpfs_probe` | `2` | 0 正常、1 探测、2 仅注册文件系统（PYB110 默认） |
+| `devtmpfs_hook` | `false` | `device_add` / `device_del` hook |
+| `allow_any_kernel` | `false` | 非 6.18.21 内核是否允许加载 |
+| `allow_any_device` | `false` | 非 PYB110 机型是否允许加载 |
 
-`DEVTPFS_PROBE=2` 是 PYB110 的默认值：只注册 `devtmpfs` 文件系统，不改内核
-text、不装设备 hook。v1.2.5 还修正了 `/proc/filesystems` 的检测：实际行是
+`devtmpfs_probe = 2` 是 PYB110 的默认值：只注册 `devtmpfs` 文件系统，不改内核
+text、不装设备 hook。v1.5.0 还修正了 `/proc/filesystems` 的检测：实际行是
 `nodev devtmpfs`，旧版用 `^devtmpfs$` 会误报未注册。
 
 ## 仓库与自动构建
@@ -92,8 +93,9 @@ https://github.com/coolzyd9107/PYB110_DroidSpaces_LKM
 仓库结构：
 
 ```text
-module/                 KernelSU 模块根目录（脚本、config、ko、webroot）
+module/                 KernelSU 模块根目录（脚本、config.example.toml、ko、webroot）
 scripts/package.sh      本地/CI 打包脚本
+/data/adb/droidspaces-lkm/config.toml  运行时配置（不在仓库内）
 .github/workflows/      GitHub Actions
 ```
 

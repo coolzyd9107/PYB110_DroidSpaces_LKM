@@ -1,0 +1,28 @@
+# DroidSpaces LKM for PYB110
+# Runtime configuration template.
+#
+# The live file is NOT stored in the module directory. It lives at:
+#   /data/adb/droidspaces-lkm/config.toml
+# so module updates cannot overwrite it.
+
+# Load the four modules during boot. The first install defaults to false;
+# after a successful manual load, set it to true.
+autoload = false
+
+# Compatibility user namespace for Droidspaces' sandbox probe.
+# This is not real uid isolation.
+userns_any = true
+
+# devtmpfs mode:
+#   0 = normal (internal mount + device hooks)
+#   1 = probe: mount, print, unmount
+#   2 = register the devtmpfs filesystem only (no thread, no device hook)
+# PYB110 6.18.21 needs 2 in practice.
+devtmpfs_probe = 2
+
+# Keep device_add/device_del hooks off for stability.
+devtmpfs_hook = false
+
+# Guard overrides. Leave false for PYB110 / 6.18.21.
+allow_any_kernel = false
+allow_any_device = false

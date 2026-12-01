@@ -29,6 +29,11 @@ elif command -v toybox >/dev/null 2>&1; then
 fi
 echo
 
+echo "=== runtime config ==="
+echo "/data/adb/droidspaces-lkm/config.toml"
+cat /data/adb/droidspaces-lkm/config.toml 2>/dev/null || echo "(missing)"
+echo
+
 echo "=== loaded modules ==="
 grep -E '^(droid_lkm|droid_lkm_misc|macvlan|ip6table_nat) ' /proc/modules 2>/dev/null \
     || echo "(none)"

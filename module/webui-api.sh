@@ -7,23 +7,17 @@ MODDIR=${0%/*}
 [ "$MODDIR" = "$0" ] && MODDIR=.
 SH=/system/bin/sh
 [ -x "$SH" ] || SH=sh
-CONFIG="$MODDIR/config"
+# Live config: /data/adb/droidspaces-lkm/config.toml, outside module/.
+if [ -r "$MODDIR/toml.sh" ]; then
+    . "$MODDIR/toml.sh"
+    toml_ensure
+else
+    CONFIG_FILE=/data/adb/droidspaces-lkm/config.toml
+fi
 LOG=/data/adb/droidspaces_lkm.log
 STATUS_FILE=/data/adb/droidspaces_lkm.status
 TOTAL=4
 MODULES="droid_lkm macvlan ip6table_nat droid_lkm_misc"
-
-cfg_get() {
-    _key="$1"
-    _def="$2"
-    _val=""
-    if [ -r "$CONFIG" ]; then
-        _val=$(grep -E "^[[:space:]]*${_key}=" "$CONFIG" 2>/dev/null \
-            | tail -n 1 | cut -d= -f2- | tr -d '\r' \
-            | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-    fi
-    if [ -n "$_val" ]; then printf '%s' "$_val"; else printf '%s' "$_def"; fi
-}
 
 kv() {
     printf '%s=%s\n' "$1" "$2"
@@ -96,12 +90,12 @@ status() {
     kv devtmpfs "$_dev"
     kv target_kernel "$(target_kernel)"
     kv target_device "$(target_device)"
-    kv autoload "$(cfg_get AUTOLOAD 0)"
-    kv userns_any "$(cfg_get USERNS_ANY 1)"
-    kv devtmpfs_probe "$(cfg_get DEVTPFS_PROBE 0)"
-    kv devtmpfs_hook "$(cfg_get DEVTPFS_HOOK 0)"
-    kv allow_any_kernel "$(cfg_get ALLOW_ANY_KERNEL 0)"
-    kv allow_any_device "$(cfg_get ALLOW_ANY_DEVICE 0)"
+    kv autoload "$(toml_get autoload 0)"
+    kv userns_any "$(toml_get userns_any 1)"
+    kv devtmpfs_probe "$(toml_get devtmpfs_probe 2)"
+    kv devtmpfs_hook "$(toml_get devtmpfs_hook 0)"
+    kv allow_any_kernel "$(toml_get allow_any_kernel 0)"
+    kv allow_any_device "$(toml_get allow_any_device 0)"
     kv droidspaces "$([ -n "$(find_dsp)" ] && printf 1 || printf 0)"
     if [ -f "$LOG" ]; then kv log_size "$(wc -c < "$LOG" 2>/dev/null | tr -d ' ')"; else kv log_size 0; fi
     kv updated "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null)"
@@ -125,27 +119,29 @@ do_set() {
     _key="$1"
     _val="$2"
     case "$_key" in
-        AUTOLOAD|USERNS_ANY|DEVTPFS_HOOK)
-            case "$_val" in 0|1) ;; *) kv error "bad value"; return 2 ;; esac
-            ;;
-        DEVTPFS_PROBE)
-            case "$_val" in 0|1|2) ;; *) kv error "bad value"; return 2 ;; esac
-            ;;
+        AUTOLOAD)       _k=autoload;       _kind=bool ;;
+        USERNS_ANY)     _k=userns_any;     _kind=bool ;;
+        DEVTPFS_HOOK)   _k=devtmpfs_hook;  _kind=bool ;;
+        DEVTPFS_PROBE)  _k=devtmpfs_probe; _kind=int ;;
         *)
             kv error "unknown key"
             return 2
             ;;
     esac
 
-    touch "$CONFIG" 2>/dev/null
-    _tmp="$CONFIG.tmp.$$"
-    awk -v k="$_key" -v v="$_val" '
-        BEGIN { done = 0 }
-        $0 ~ "^[[:space:]]*" k "=" { print k "=" v; done = 1; next }
-        { print }
-        END { if (!done) print k "=" v }
-    ' "$CONFIG" > "$_tmp" 2>/dev/null || { rm -f "$_tmp"; kv error "write failed"; return 1; }
-    mv -f "$_tmp" "$CONFIG" 2>/dev/null || { rm -f "$_tmp"; kv error "replace failed"; return 1; }
+    if [ "$_kind" = "bool" ]; then
+        case "$_val" in 0|1) ;; *) kv error "bad value"; return 2 ;; esac
+        _tv=$(toml_bool "$_val")
+    else
+        case "$_val" in 0|1|2) ;; *) kv error "bad value"; return 2 ;; esac
+        _tv="$_val"
+    fi
+
+    if ! toml_set "$_k" "$_tv"; then
+        kv error "write failed"
+        return 1
+    fi
+    chmod 600 "$CONFIG_FILE" 2>/dev/null
 
     kv ok 1
     kv key "$_key"

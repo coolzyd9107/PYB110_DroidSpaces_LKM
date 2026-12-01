@@ -24,8 +24,8 @@ case "$KREL" in
     6.18.21-*|6.18.21) ;;
     *)
         ui_print "! Not the validated 6.18.21 kernel."
-        ui_print "  The loader will refuse to load unless ALLOW_ANY_KERNEL=1"
-        ui_print "  is set in /data/adb/modules/droidspaces_lkm/config."
+        ui_print "  The loader will refuse to load unless allow_any_kernel = true"
+        ui_print "  is set in /data/adb/droidspaces-lkm/config.toml."
         ;;
 esac
 
@@ -35,7 +35,7 @@ case "$DEVICE" in
     *PYB110*|*"OnePlus 16"*) ;;
     *)
         ui_print "! Device string does not contain PYB110."
-        ui_print "  The loader will refuse unless ALLOW_ANY_DEVICE=1 is set."
+        ui_print "  The loader will refuse unless allow_any_device = true is set."
         ;;
 esac
 
@@ -43,6 +43,25 @@ ui_print "- Modules: droid_lkm / macvlan / ip6table_nat / droid_lkm_misc"
 ui_print "- Autoload: OFF for the first install (safe default)"
 ui_print "- Open the module WebUI and tap Load modules"
 ui_print "- Then enable Load on boot in the WebUI and reboot"
+# Runtime config is stored outside module/ so updates cannot overwrite it.
+CONFIG_DIR=/data/adb/droidspaces-lkm
+CONFIG_FILE=$CONFIG_DIR/config.toml
+OLD_CONFIG=/data/adb/modules/droidspaces_lkm/config
+mkdir -p "$CONFIG_DIR" 2>/dev/null
+if [ ! -f "$CONFIG_FILE" ]; then
+    if [ -f "$OLD_CONFIG" ] && [ -r "${MODPATH:-.}/toml.sh" ]; then
+        # One-time conversion of the old module-local key=value config.
+        MODDIR=/data/adb/modules/droidspaces_lkm
+        DEFAULT_CONFIG="${MODPATH:-.}/config.example.toml"
+        . "${MODPATH:-.}/toml.sh"
+        toml_ensure
+    else
+        cp -f "${MODPATH:-.}/config.example.toml" "$CONFIG_FILE" 2>/dev/null
+    fi
+fi
+chmod 600 "$CONFIG_FILE" 2>/dev/null
+ui_print "- Config: $CONFIG_FILE"
+ui_print "- Config survives module updates"
 ui_print "- Log: /data/adb/droidspaces_lkm.log"
 ui_print " "
 ui_print "  Reboot after installation. If the device bootloops, disable"

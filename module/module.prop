@@ -1,6 +1,6 @@
 id=droidspaces_lkm
 name=DroidSpaces LKM for PYB110
-version=v1.2.5-pyb110
-versionCode=2026120208
+version=v1.5.0-PYB110
+versionCode=2026120500
 author=coolzyd9107
 description=PYB110 / 6.18.21-4k Droidspaces kernel modules with a DroidSpaces-style WebUI, bilingual status, config, logs and diagnostics.

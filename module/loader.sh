@@ -29,28 +29,20 @@ if [ -f "$LOG" ] && [ "$(wc -c < "$LOG" 2>/dev/null | tr -d ' ')" -gt 262144 ]; 
     mv -f "$LOG" "$LOG.old" 2>/dev/null
 fi
 
-cfg_get() {
-    _key="$1"
-    _def="$2"
-    _val=""
-    if [ -r "$MODDIR/config" ]; then
-        _val=$(grep -E "^[[:space:]]*${_key}=" "$MODDIR/config" 2>/dev/null \
-            | tail -n 1 | cut -d= -f2- | tr -d '\r' \
-            | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-    fi
-    if [ -n "$_val" ]; then
-        printf '%s' "$_val"
-    else
-        printf '%s' "$_def"
-    fi
-}
+# Config lives outside the module directory and survives module updates.
+if [ -r "$MODDIR/toml.sh" ]; then
+    . "$MODDIR/toml.sh"
+    toml_ensure
+else
+    CONFIG_FILE=/data/adb/droidspaces-lkm/config.toml
+fi
 
-AUTOLOAD=$(cfg_get AUTOLOAD 0)
-ALLOW_ANY_KERNEL=$(cfg_get ALLOW_ANY_KERNEL 0)
-ALLOW_ANY_DEVICE=$(cfg_get ALLOW_ANY_DEVICE 0)
-USERNS_ANY=$(cfg_get USERNS_ANY 1)
-DEVTPFS_PROBE=$(cfg_get DEVTPFS_PROBE 2)
-DEVTPFS_HOOK=$(cfg_get DEVTPFS_HOOK 0)
+AUTOLOAD=$(toml_get autoload 0 2>/dev/null || printf 0)
+ALLOW_ANY_KERNEL=$(toml_get allow_any_kernel 0 2>/dev/null || printf 0)
+ALLOW_ANY_DEVICE=$(toml_get allow_any_device 0 2>/dev/null || printf 0)
+USERNS_ANY=$(toml_get userns_any 1 2>/dev/null || printf 1)
+DEVTPFS_PROBE=$(toml_get devtmpfs_probe 2 2>/dev/null || printf 2)
+DEVTPFS_HOOK=$(toml_get devtmpfs_hook 0 2>/dev/null || printf 0)
 
 KREL=$(uname -r 2>/dev/null)
 DEVICE="$(getprop ro.product.device 2>/dev/null) $(getprop ro.product.model 2>/dev/null)"
@@ -75,12 +67,12 @@ if [ -z "$INSMOD" ]; then
 fi
 
 # Kernel guard. The port targets the 6.18.21 vendor kernel; KMI-compatible
-# 6.18.21+ kernels can be allowed explicitly with ALLOW_ANY_KERNEL=1.
+# 6.18.21+ kernels can be allowed explicitly with allow_any_kernel = true.
 case "$KREL" in
     6.18.21-*|6.18.21) ;;
     *)
         if [ "$ALLOW_ANY_KERNEL" != "1" ]; then
-            log "skip: unsupported kernel $KREL (set ALLOW_ANY_KERNEL=1 to override)"
+            log "skip: unsupported kernel $KREL (set allow_any_kernel = true to override)"
             exit 0
         fi
         log "WARN: kernel $KREL allowed by config"
@@ -93,7 +85,7 @@ case "$DEVICE" in
     *PYB110*|*"OnePlus 16"*) ;;
     *)
         if [ "$ALLOW_ANY_DEVICE" != "1" ]; then
-            log "skip: device is not PYB110 ($DEVICE); set ALLOW_ANY_DEVICE=1 to override"
+            log "skip: device is not PYB110 ($DEVICE); set allow_any_device = true to override"
             exit 0
         fi
         log "WARN: device $DEVICE allowed by config"

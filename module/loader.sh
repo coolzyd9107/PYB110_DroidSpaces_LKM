@@ -49,7 +49,7 @@ AUTOLOAD=$(cfg_get AUTOLOAD 0)
 ALLOW_ANY_KERNEL=$(cfg_get ALLOW_ANY_KERNEL 0)
 ALLOW_ANY_DEVICE=$(cfg_get ALLOW_ANY_DEVICE 0)
 USERNS_ANY=$(cfg_get USERNS_ANY 1)
-DEVTPFS_PROBE=$(cfg_get DEVTPFS_PROBE 0)
+DEVTPFS_PROBE=$(cfg_get DEVTPFS_PROBE 2)
 DEVTPFS_HOOK=$(cfg_get DEVTPFS_HOOK 0)
 
 KREL=$(uname -r 2>/dev/null)
@@ -167,7 +167,7 @@ load() {
 # Build the misc parameter list explicitly. devtmpfs_hook=0 keeps the
 # device_add/device_del hooks off; probe mode is configurable because the
 # normal mode modifies kernel text and is the riskiest part of this port.
-MISC_PARAMS="userns_any=$USERNS_ANY devtmpfs_probe=$DEVTPFS_PROBE"
+MISC_PARAMS="devtmpfs=1 userns_any=$USERNS_ANY devtmpfs_probe=$DEVTPFS_PROBE"
 [ -n "$DEVTPFS_HOOK" ] && MISC_PARAMS="$MISC_PARAMS devtmpfs_hook=$DEVTPFS_HOOK"
 
 load droid_lkm
@@ -188,11 +188,20 @@ if grep -q '^devtmpfs$' /proc/filesystems 2>/dev/null; then
     DEVTMPFS=yes
 fi
 
-case "$LOADED" in
-    4) STATUS_WORD=ok ;;
-    1|2|3) STATUS_WORD=partial ;;
-    *) STATUS_WORD=failed ;;
-esac
+if [ "$LOADED" -eq 4 ] && [ "$DEVTMPFS" = yes ]; then
+    STATUS_WORD=ok
+elif [ "$LOADED" -gt 0 ]; then
+    STATUS_WORD=partial
+else
+    STATUS_WORD=failed
+fi
+
+if [ "$DEVTMPFS" = no ]; then
+    log "WARN: droid_lkm_misc loaded but devtmpfs is not in /proc/filesystems"
+    dmesg 2>/dev/null | grep -Ei 'droid_lkm_misc|devtmpfs' | tail -n 8 | while IFS= read -r _line; do
+        log "  [kernel] $_line"
+    done
+fi
 
 {
     echo "status=$STATUS_WORD"

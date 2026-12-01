@@ -51,7 +51,7 @@ WebUI 只执行模块自带的 `webui-api.sh`，不访问网络。
 ## 安装
 
 1. 在 BakaSU / KernelSU 里安装
-   `droidspaces_lkm-v1.2.2-pyb110.zip`。
+   `droidspaces_lkm-v1.2.3-pyb110.zip`。
 2. 打开模块卡片上的 **WebUI** 按钮。
 3. 点 **加载模块**，等待状态变为：
 
@@ -74,13 +74,14 @@ WebUI 会写回 `/data/adb/modules/droidspaces_lkm/config`：
 | --- | --- | --- |
 | `AUTOLOAD` | `0` | 1 = 开机自动加载；0 = 只手动加载 |
 | `USERNS_ANY` | `1` | 兼容 user namespace；不是真正隔离 |
-| `DEVTPFS_PROBE` | `0` | 0 正常、1 探测、2 仅注册文件系统 |
+| `DEVTPFS_PROBE` | `2` | 0 正常、1 探测、2 仅注册文件系统（PYB110 默认） |
 | `DEVTPFS_HOOK` | `0` | `device_add` / `device_del` hook |
 | `ALLOW_ANY_KERNEL` | `0` | 非 6.18.21 内核是否允许加载 |
 | `ALLOW_ANY_DEVICE` | `0` | 非 PYB110 机型是否允许加载 |
 
-**开机不稳定时先把 `DEVTPFS_PROBE` 改成 `2`**，再重启。该模式只注册
-`devtmpfs`，不改内核 text、不装设备 hook。
+`DEVTPFS_PROBE=2` 是 PYB110 的默认值：只注册 `devtmpfs` 文件系统，不改内核
+text、不装设备 hook。旧日志里 `4/4` 但 `devtmpfs=no` 就是模式 0 在这台内核上
+没有注册成功；v1.2.3 起默认改为 2。
 
 ## 仓库与自动构建
 

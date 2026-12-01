@@ -19,11 +19,12 @@ ALLOW_ANY_DEVICE=0
 USERNS_ANY=1
 
 # droid_lkm_misc devtmpfs mode:
-#   0 = normal (internal mount + device hooks; what the original port used)
+#   0 = normal (internal mount + device hooks; can fail with "devtmpfs: no")
 #   1 = probe: mount, print, unmount
 #   2 = register the "devtmpfs" filesystem only (no thread, no device hook)
-# If the phone becomes unstable during boot, try 2 first.
-DEVTPFS_PROBE=0
+# PYB110 6.18.21 needs 2 in practice: normal mode loaded but did not appear
+# in /proc/filesystems. 2 is also the least invasive mode.
+DEVTPFS_PROBE=2
 
 # Pass devtmpfs_hook=0 to avoid hooking device_add/device_del.
 DEVTPFS_HOOK=0

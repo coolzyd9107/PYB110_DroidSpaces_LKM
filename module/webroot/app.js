@@ -791,10 +791,10 @@
   }
 
   function syncChrome() {
-    const meta = document.querySelector('meta[name="theme-color"]');
+    const metas = document.querySelectorAll('meta[name="theme-color"]');
     const bg = getComputedStyle(document.body).backgroundColor;
     if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') return;
-    if (meta) meta.setAttribute('content', bg);
+    metas.forEach((meta) => meta.setAttribute('content', bg));
     const parts = bg.match(/\d+(?:\.\d+)?/g);
     if (parts && parts.length >= 3) {
       const [r, g, b] = parts.slice(0, 3).map(Number);

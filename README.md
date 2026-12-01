@@ -42,7 +42,9 @@ OTA 后不要直接刷，先重新核对内核 ABI。
 - **导出诊断**：生成报告并复制到
   `/sdcard/Download/DSH-Go/DroidSpaces-PYB110/`
 
-WebUI 只执行模块自带的 `webui-api.sh`，不访问网络。
+WebUI 只执行模块自带的 `webui-api.sh`，不访问网络。v1.2.4 起，WebUI
+加载模块改为通过 `/system/bin/sh` 显式执行 `loader.sh`，避免 SELinux 拒绝
+直接执行脚本导致“点加载没反应”。
 
 界面颜色通过 KernelSU 的 `/internal/colors.css` 跟随管理器的 Material You
 调色板；顶部通过 `/internal/insets.css` 做 edge-to-edge，状态栏与页面使用同一
@@ -51,7 +53,7 @@ WebUI 只执行模块自带的 `webui-api.sh`，不访问网络。
 ## 安装
 
 1. 在 BakaSU / KernelSU 里安装
-   `droidspaces_lkm-v1.2.3-pyb110.zip`。
+   `droidspaces_lkm-v1.2.4-pyb110.zip`。
 2. 打开模块卡片上的 **WebUI** 按钮。
 3. 点 **加载模块**，等待状态变为：
 

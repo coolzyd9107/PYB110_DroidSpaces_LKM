@@ -652,6 +652,7 @@
     try {
       const text = await sh(['load']);
       const data = parseKV(text);
+      if (data.error) toast(data.error);
       if (data.status) {
         state.data = data;
         state.loading = false;

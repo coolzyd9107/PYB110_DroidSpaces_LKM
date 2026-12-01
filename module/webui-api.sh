@@ -5,6 +5,8 @@
 
 MODDIR=${0%/*}
 [ "$MODDIR" = "$0" ] && MODDIR=.
+SH=/system/bin/sh
+[ -x "$SH" ] || SH=sh
 CONFIG="$MODDIR/config"
 LOG=/data/adb/droidspaces_lkm.log
 STATUS_FILE=/data/adb/droidspaces_lkm.status
@@ -106,11 +108,16 @@ status() {
 }
 
 do_load() {
-    if [ ! -x "$MODDIR/loader.sh" ]; then
-        kv error "loader.sh not executable"
+    if [ ! -r "$MODDIR/loader.sh" ]; then
+        kv error "loader.sh missing"
         return 1
     fi
-    "$MODDIR/loader.sh" webui >/dev/null 2>&1
+    # Execute through /system/bin/sh. Directly exec'ing a script from
+    # /data/adb/modules can be denied by SELinux / noexec, which would
+    # leave the modules unloaded without any kernel-side error.
+    "$SH" "$MODDIR/loader.sh" webui >>"$LOG" 2>&1
+    _rc=$?
+    [ "$_rc" -ne 0 ] && kv error "loader rc=$_rc"
     status
 }
 
@@ -166,7 +173,7 @@ do_check() {
 }
 
 do_diag() {
-    "$MODDIR/verify.sh" >/dev/null 2>&1
+    "$SH" "$MODDIR/verify.sh" >/dev/null 2>&1
     _src=/data/adb/droidspaces_lkm.verify.txt
     _dir=/sdcard/Download/DSH-Go/DroidSpaces-PYB110
     _dst="$_dir/droidspaces-diagnostic.txt"

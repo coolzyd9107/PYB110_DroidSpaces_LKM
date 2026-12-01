@@ -8,7 +8,7 @@
 
 ## 结果
 
-用户确认：安装后手动加载测试通过；发现 `4/4` 但 `devtmpfs=no`，v1.2.3 默认 `DEVTPFS_PROBE=2` 并修正状态判断。
+用户确认：安装后手动加载测试通过；发现 `4/4` 但 `devtmpfs=no`，v1.2.3 默认 `DEVTPFS_PROBE=2` 并修正状态判断；v1.2.4 修复 WebUI 点击加载时直接执行脚本被 SELinux 拒绝的问题。
 
 - `droid_lkm`、`droid_lkm_misc`、`macvlan`、`ip6table_nat` 四个模块可加载
 - `devtmpfs` 注册成功
@@ -17,7 +17,7 @@
 
 ## 安装包
 
-- 版本：`v1.2.3-pyb110`
+- 版本：`v1.2.4-pyb110`
 - 目标内核：`6.18.21-4k`
 - 首次安装默认 `AUTOLOAD=0`，确认后再开启开机自动加载
 

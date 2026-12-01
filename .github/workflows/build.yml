@@ -1,0 +1,58 @@
+name: Build KernelSU module
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Validate and package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate scripts and WebUI
+        run: |
+          set -euo pipefail
+          for f in module/*.sh; do
+            sh -n "$f"
+          done
+          node --check module/webroot/app.js
+          test -f module/webroot/index.html
+          test -f module/webroot/styles.css
+          test ! -e module/action.sh
+          (cd module && sha256sum -c checksums.txt)
+          if grep -RIn --exclude='*.ko' --exclude='*.zip' 'ghp_[A-Za-z0-9]\{30,\}' .; then
+            echo 'A GitHub token was found in the tree.' >&2
+            exit 1
+          fi
+
+      - name: Package module
+        run: bash scripts/package.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: droidspaces-lkm-pyb110
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS
+          generate_release_notes: true

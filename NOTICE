@@ -1,0 +1,14 @@
+DroidSpaces LKM for PYB110
+Copyright (C) 2026 coolzyd9107
+
+The kernel modules in ko/ are distributed under the GNU General Public
+License, version 2. Copyright (C) 2026 the droid_lkm authors and
+contributors. The device-specific loader, WebUI and documentation are
+Copyright (C) 2026 coolzyd9107.
+
+This package is built for the OnePlus 16 (PYB110) running the 6.18.21-4k
+kernel. It is not a generic build and no support for other devices or
+kernel versions is implied.
+
+The full license text is in LICENSE. The kernel modules retain their
+author metadata in the .modinfo section.
